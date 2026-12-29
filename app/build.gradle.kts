@@ -1,7 +1,7 @@
 plugins { alias(libs.plugins.android.app); alias(libs.plugins.compose) }
 android {
     namespace = "com.socialx.ai"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { applicationId = "com.socialx.ai"; minSdk = 34; targetSdk = 37; versionCode = 1; versionName = "0.1.0" }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
