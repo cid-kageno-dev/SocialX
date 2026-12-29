@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
+import javax.crypto.Mac
+import java.util.Base64
 import javax.crypto.SecretKey
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.emptyPreferences
@@ -28,6 +30,23 @@ private fun keystoreKey(): SecretKey = synchronized(keyLock) {
             .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build()
         KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply { init(spec) }.generateKey()
+    }
+}
+
+fun deviceFieldCipher(): FieldCipher = FieldCipher(keystoreKey())
+
+/** Keyed hash, so stored name hashes cannot be guessed without this device's key. */
+fun deviceNameHasher(): (String) -> String {
+    val key = synchronized(keyLock) {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (store.getKey("socialx-hash", null) as SecretKey?) ?: KeyGenerator
+            .getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore")
+            .apply { init(KeyGenParameterSpec.Builder("socialx-hash", KeyProperties.PURPOSE_SIGN).build()) }
+            .generateKey()
+    }
+    return { value ->
+        val mac = Mac.getInstance("HmacSHA256").apply { init(key) }
+        Base64.getEncoder().encodeToString(mac.doFinal(value.toByteArray()))
     }
 }
 
