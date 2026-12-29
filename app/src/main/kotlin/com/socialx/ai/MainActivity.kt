@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
                                     Text(if (key == "Home") "SocialX AI" else key, style = MaterialTheme.typography.headlineMedium)
                                     if (key == "Home") listOf("Contacts", "Settings").forEach {
                                         Button(onClick = { if (stack.last() != it) stack.add(it) }, Modifier.fillMaxWidth()) { Text(it) }
+                                    } else if (key == "Contacts") {
+                                        ContactsScreen(contactRepository(this@MainActivity))
                                     } else Text("Not built yet.")
                                 }
                             }
