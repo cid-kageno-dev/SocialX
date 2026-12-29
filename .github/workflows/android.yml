@@ -1,0 +1,19 @@
+name: android
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: '17', cache: gradle}
+      - uses: gradle/actions/wrapper-validation@v6
+      - run: bash ./gradlew testDebugUnitTest assembleDebug --stacktrace
+      - run: ls -l app/build/outputs/apk/debug/app-debug.apk && sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v7
+        with: {name: socialx-debug, path: app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: test-reports, path: '**/build/reports/tests/**'}
