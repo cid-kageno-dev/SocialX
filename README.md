@@ -44,7 +44,7 @@ Kotlin, Jetpack Compose, Navigation 3, Room 3 with bundled SQLite, DataStore, An
 1. Push to `main`. GitHub Actions runs `testDebugUnitTest` and `assembleDebug`.
 2. Open the successful run and download the `socialx-debug` artifact.
 3. Unzip it in My Files and tap `app-debug.apk`. If Auto Blocker stops it, turn it off for the install, then turn it back on.
-4. Until signing is fixed (Milestone 1), uninstall the old app first. This erases its data.
+4. Milestone 1 uses a fixed debug signing key from GitHub Secrets, so app updates preserve existing data. The key is never included in source or artifacts.
 
 ## Development rules
 - Work one milestone at a time and stop for review.

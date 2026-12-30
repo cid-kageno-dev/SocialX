@@ -10,6 +10,20 @@ jobs:
       - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: '17', cache: gradle}
       - uses: gradle/actions/wrapper-validation@v6
+      - name: Decode fixed debug signing key
+        env:
+          SOCIALX_DEBUG_KEYSTORE_BASE64: ${{ secrets.SOCIALX_DEBUG_KEYSTORE_BASE64 }}
+          SOCIALX_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.SOCIALX_DEBUG_KEYSTORE_PASSWORD }}
+          SOCIALX_DEBUG_KEY_ALIAS: ${{ secrets.SOCIALX_DEBUG_KEY_ALIAS }}
+          SOCIALX_DEBUG_KEY_PASSWORD: ${{ secrets.SOCIALX_DEBUG_KEY_PASSWORD }}
+        run: |
+          if [ -n "$SOCIALX_DEBUG_KEYSTORE_BASE64" ] && [ -n "$SOCIALX_DEBUG_KEYSTORE_PASSWORD" ] && [ -n "$SOCIALX_DEBUG_KEY_ALIAS" ] && [ -n "$SOCIALX_DEBUG_KEY_PASSWORD" ]; then
+            printf '%s' "$SOCIALX_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/socialx-debug.jks"
+            echo "SOCIALX_DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/socialx-debug.jks" >> "$GITHUB_ENV"
+            echo "SOCIALX_DEBUG_KEYSTORE_PASSWORD=$SOCIALX_DEBUG_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "SOCIALX_DEBUG_KEY_ALIAS=$SOCIALX_DEBUG_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "SOCIALX_DEBUG_KEY_PASSWORD=$SOCIALX_DEBUG_KEY_PASSWORD" >> "$GITHUB_ENV"
+          fi
       - run: bash ./gradlew testDebugUnitTest assembleDebug --stacktrace
       - run: ls -l app/build/outputs/apk/debug/app-debug.apk && sha256sum app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v7
