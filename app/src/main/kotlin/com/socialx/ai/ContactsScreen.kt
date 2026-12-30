@@ -26,7 +26,7 @@ fun contactRepository(context: Context): ContactRepository = repository ?: Conta
 ).also { repository = it }
 
 @Composable
-fun ContactsScreen(repo: ContactRepository) {
+fun ContactsScreen(repo: ContactRepository, onOpen: (Contact) -> Unit) {
     val contacts by remember(repo) { repo.contacts }.collectAsState(emptyList())
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
@@ -56,7 +56,7 @@ fun ContactsScreen(repo: ContactRepository) {
     LazyColumn(Modifier.fillMaxWidth()) {
         items(contacts, key = { it.id }) { contact ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(contact.name, Modifier.weight(1f))
+                TextButton(onClick = { onOpen(contact) }, modifier = Modifier.weight(1f)) { Text(contact.name) }
                 TextButton(onClick = { deleting = contact }) { Text("Delete") }
             }
         }

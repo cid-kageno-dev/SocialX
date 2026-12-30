@@ -39,7 +39,17 @@ class MainActivity : ComponentActivity() {
                                     if (key == "Home") listOf("Contacts", "Settings").forEach {
                                         Button(onClick = { if (stack.last() != it) stack.add(it) }, Modifier.fillMaxWidth()) { Text(it) }
                                     } else if (key == "Contacts") {
-                                        ContactsScreen(contactRepository(this@MainActivity))
+                                        ContactsScreen(contactRepository(this@MainActivity)) { contact ->
+                                            if (stack.last() != "Contact:${contact.id}") stack.add("Contact:${contact.id}")
+                                        }
+                                    } else if (key.startsWith("Contact:")) {
+                                        val contactId = key.substringAfter("Contact:").toLongOrNull()
+                                        if (contactId == null) Text("Unknown contact.")
+                                        else ContactDetailScreen(
+                                            contactId,
+                                            contactRepository(this@MainActivity),
+                                            memoryRepository(this@MainActivity),
+                                        )
                                     } else Text("Not built yet.")
                                 }
                             }

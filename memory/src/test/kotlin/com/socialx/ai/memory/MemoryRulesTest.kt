@@ -15,4 +15,11 @@ class MemoryRulesTest {
         val all = listOf(ok, MemoryFact("x", MemoryStatus.PENDING), MemoryFact("y", MemoryStatus.REJECTED), MemoryFact("z", MemoryStatus.APPROVED, sensitive = true))
         assertEquals(listOf(ok), promptEligible(all))
     }
+
+    @Test fun approvedSensitiveMemoryNeedsPermission() {
+        val notAllowed = MemoryFact("private", MemoryStatus.APPROVED, sensitive = true)
+        val allowed = notAllowed.copy(sensitiveAllowed = true)
+        assertEquals(emptyList<MemoryFact>(), promptEligible(listOf(notAllowed)))
+        assertEquals(listOf(allowed), promptEligible(listOf(allowed)))
+    }
 }

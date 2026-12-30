@@ -27,6 +27,9 @@ data class MemoryEntity(
 interface ContactDao {
     @Insert suspend fun insert(contact: ContactEntity): Long
     @Query("SELECT * FROM contacts") fun observeAll(): Flow<List<ContactEntity>>
+    @Query("SELECT * FROM contacts WHERE id = :id") fun observe(id: Long): Flow<ContactEntity?>
+    @Query("UPDATE contacts SET relationshipEnc = :relationshipEnc, notesEnc = :notesEnc, aiSharingBlocked = :aiSharingBlocked, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun updateDetails(id: Long, relationshipEnc: String?, notesEnc: String?, aiSharingBlocked: Boolean, updatedAt: Long)
     @Query("DELETE FROM contacts WHERE id = :id") suspend fun delete(id: Long)
 }
 
@@ -34,7 +37,14 @@ interface ContactDao {
 interface MemoryDao {
     @Insert suspend fun insert(memory: MemoryEntity): Long
     @Query("SELECT * FROM memories WHERE contactId = :contactId") fun observe(contactId: Long): Flow<List<MemoryEntity>>
-    @Query("UPDATE memories SET status = :status WHERE id = :id") suspend fun setStatus(id: Long, status: MemoryStatus)
+    @Query("UPDATE memories SET contentEnc = :contentEnc, isSensitive = :isSensitive, sensitiveAllowed = :sensitiveAllowed, category = :category WHERE id = :id")
+    suspend fun update(id: Long, contentEnc: String, isSensitive: Boolean, sensitiveAllowed: Boolean, category: String)
+    @Query("UPDATE memories SET status = :status, reviewedAt = :reviewedAt WHERE id = :id")
+    suspend fun setStatus(id: Long, status: MemoryStatus, reviewedAt: Long)
+    @Query("UPDATE memories SET isSensitive = :isSensitive, sensitiveAllowed = :sensitiveAllowed WHERE id = :id")
+    suspend fun setSensitivity(id: Long, isSensitive: Boolean, sensitiveAllowed: Boolean)
+    @Query("UPDATE memories SET sensitiveAllowed = :allowed, reviewedAt = :reviewedAt WHERE id = :id")
+    suspend fun setSensitiveAllowed(id: Long, allowed: Boolean, reviewedAt: Long)
     @Query("DELETE FROM memories WHERE id = :id") suspend fun delete(id: Long)
 }
 
@@ -45,8 +55,12 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         /** Call once and keep the instance. */
-        fun create(context: Context): AppDatabase =
-            Room.databaseBuilder<AppDatabase>(context.applicationContext, context.getDatabasePath("socialx.db").absolutePath)
+        @Volatile private var database: AppDatabase? = null
+
+        fun create(context: Context): AppDatabase = database ?: synchronized(this) {
+            database ?: Room.databaseBuilder<AppDatabase>(context.applicationContext, context.getDatabasePath("socialx.db").absolutePath)
                 .setDriver(BundledSQLiteDriver()).setQueryCoroutineContext(Dispatchers.IO).build()
+                .also { database = it }
+        }
     }
 }
